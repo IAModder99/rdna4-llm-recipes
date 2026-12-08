@@ -1,0 +1,40 @@
+# ============================================================================
+# Recipe:      RAD-20261207-INKLING2-IQ4R-VRAM
+# Date:        2026-12-07
+# Engine:      stilldeadcode/radiance:latest (Radiance 2.6.0, libr4d@0.5.0, AQL)
+# Model:       StillDeadcode/inkling-2-mini-iq4r-v4 (inkling-2-mini-iq4r-v4.rad, 15.5 GB)
+# Env Flags:   RADIANCE_CPU_TAIL=0 RADIANCE_R4D_MOE_LIVE=1 ROCR_VISIBLE_DEVICES=0
+# Hardware:    AMD Radeon RX 9070 XT 16 GB (gfx1201) + Ryzen 7 7800X3D + 96 GB DDR5-6400
+# Status:      CERTIFIED (10/10 Suite · 100% SWE-bench 5/5 · 12/12 std-v1)
+# ----------------------------------------------------------------------------
+# Verified Benchmark Results:
+#   standard-v1 Decode (Short / 4K / 16K): 146.7 / 115.5 / 107.2 tok/s
+#   standard-v1 Prefill (4K / 16K):        6,932 / 6,701 tok/s (17x faster than Strata SQ-15!)
+#   standard-v1 Quality:                   12/12 PERFECT
+#   F01 Inference (Avg / Peak / Jitter):   161.2 / 279.9 tok/s (Vision query: 233.3 tok/s)
+#   F05 RULER (2K-18.6K):                  100.0% (8/8) + 64K needle PASS (5,077 pp / 124.7 dec)
+#   Suite 10/10 (79 tasks):                89.3/100 (72/79 tasks, 100% SWE-bench 5/5, 9m 51s, 0.0 GB NVMe)
+#   Notes:                                 100% resident in 16 GB VRAM with vision tower offloaded to host RAM.
+# ============================================================================
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  api-key-env: RADIANCE_API_KEY
+
+memory:
+  gpu-headroom-mib: 256
+  host-headroom-mib: 6144
+  queue-reserve: 4
+
+models:
+  inkling-2-mini-iq4r-v4:
+    model: /models/rad/inkling-2-mini-iq4r-v4.rad
+    placement: all_vram
+    max-model-len: 65536
+    max-num-seqs: 1
+    kv-cache-dtype: i6r
+    vision-tower-placement: ram
+    mm-max-patches: 2048
+    num-speculative-tokens: auto
+    draft-window: adaptive

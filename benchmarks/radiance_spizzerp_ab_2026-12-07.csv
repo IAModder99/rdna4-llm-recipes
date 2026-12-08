@@ -1,0 +1,5 @@
+date,arm,recipe_file,build,std_short_dec_tps,std_4k_dec_tps,std_16k_dec_tps,std_4k_pp_tps,std_16k_pp_tps,std_quality,f01_avg_tps,f01_jitter_cv_pct,f05_ruler,turn1_45k_cold_ttft_s,turn2_45k_warm_ttft_s,ttft_speedup_x,turn3_45k_warm_edit_tps,cold_40k_rewrite_tps
+2026-12-07,armA-stock-base,2026-12-07_qwen4-iq3r-v4_exp-armA-256k-stock-nocache.yaml,Radiance 2.6.0 stock,211.5,211.4,210.7,9985.5,9720.0,11/12,277.4,8.58,8/8,4.685,4.692,1.0,321.1,323.3
+2026-12-07,armB-stock-opt,2026-12-07_qwen4-iq3r-v4_exp-armB-256k-stock-prefixcache.yaml,Radiance 2.6.0 stock + 12G prefix cache,211.4,226.2,226.6,10445.4,9771.5,10/12,277.2,8.57,8/8,4.708,0.205,22.99,326.1,323.9
+2026-12-07,armC1-patched-spec3,2026-12-07_qwen4-iq3r-v4_exp-armC1-256k-patched-spec3.yaml,Radiance 2.6.0-patched (PR #889/#890/#891 + Spizzerp 0004-0006),219.6,234.4,235.3,10465.3,9793.2,10/12,284.1,8.05,8/8,5.387,0.235,22.92,325.1,324.2
+2026-12-07,armC2-patched-hybrid15,2026-12-07_qwen4-iq3r-v4_exp-armC2-256k-patched-hybrid15.yaml,Radiance 2.6.0-patched + draft-hybrid-agree=1 (window 15),216.2,222.7,202.6,10450.7,9799.5,10/12,299.1,15.52,8/8,5.397,0.238,22.72,592.0,587.7

@@ -1,0 +1,54 @@
+# ============================================================================
+# Recipe:      RAD-20261207-ARMC2-PATCHED-HYBRID15
+# Date:        2026-12-07
+# Engine:      Radiance 2.6.0-patched (Spizzerp 0004-0006 + Codeberg PR #889/#890/#891, ROCm 7.2.4, gfx1201)
+# Model:       StillDeadcode/qwen4-35b-a3b-iqr-v4 (qwen4-35b-a3b-iq3r-v4-df2.rad)
+# Env Flags:   RADIANCE_CPU_TAIL=1 RADIANCE_R4D_MOE_LIVE=1 ROCR_VISIBLE_DEVICES=0
+# Hardware:    AMD Radeon RX 9070 XT 16 GB (gfx1201) + Ryzen 7 7800X3D + 96 GB DDR5-6400
+# Status:      EXPERIMENTAL SPEED RECORD (592.0 tok/s Code Edit · 299.1 tok/s F01 Avg!)
+# ----------------------------------------------------------------------------
+# Verified Benchmark Results:
+#   standard-v1 Decode (Short / 4K / 16K): 216.2 / 222.7 / 202.6 tok/s
+#   standard-v1 Prefill (4K / 16K):        10,451 / 9,800 tok/s
+#   standard-v1 Quality:                   10/12
+#   F01 Inference (Avg / Peak / Jitter):   299.1 tok/s avg (CV 15.5%)
+#   F05 RULER (2K-18.6K):                  100.0% (8/8) in 11s
+#   Suite 10/10 (79 tasks):                45K warm edit: 592.0 tok/s (+82% vs stock!) | 40K cold rewrite: 587.7 tok/s (+81%!) | 22.72x warm TTFT
+#   Notes:                                 Lossless hybrid prompt-copy + DFlash2 (draft-hybrid-agree=1, window=15). Verified bit-identical greedy parity vs plain decode.
+# ============================================================================
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  api-key-env: RADIANCE_API_KEY
+
+memory:
+  gpu-headroom-mib: 256
+  host-headroom-mib: 6144
+  queue-reserve: 4
+
+models:
+  qwen4-iq3r-v4:
+    model: /models/rad/qwen4-35b-a3b-iq3r-v4-df2.rad
+    placement: expert_tiered
+    max-model-len: 262144
+    max-num-seqs: 1
+    kv-cache-dtype: i6r
+    ngram-placement: ram
+    host-pool-mib: 16384
+    vision-tower-placement: ram
+    mm-max-patches: 2048
+    expert-profile: /var/cache/radiance/qwen4-expert-stats.json
+    expert-pin-top: 0.70
+    temp: 1.0
+    top-p: 0.95
+    top-k: 20
+    thinking-token-budget: 4096
+    num-speculative-tokens: 15
+    draft-window: adaptive
+    draft-short-from: 1
+    draft-hybrid: on
+    draft-hybrid-agree: 1
+    checkpoint-slots: 32
+    prefix-cache-mib: 12288
+    checkpoint-draft-window: true

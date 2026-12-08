@@ -1,0 +1,48 @@
+# ============================================================================
+# Recipe:      RAD-20261207-ARMA-STOCK-256K-NOCACHE
+# Date:        2026-12-07
+# Engine:      stilldeadcode/radiance:latest (Radiance 2.6.0 stock)
+# Model:       StillDeadcode/qwen4-35b-a3b-iqr-v4 (qwen4-35b-a3b-iq3r-v4-df2.rad)
+# Env Flags:   RADIANCE_CPU_TAIL=1 RADIANCE_R4D_MOE_LIVE=1 ROCR_VISIBLE_DEVICES=0
+# Hardware:    AMD Radeon RX 9070 XT 16 GB (gfx1201) + Ryzen 7 7800X3D + 96 GB DDR5-6400
+# Status:      Experimental Control Arm A (256K, no prefix cache)
+# ----------------------------------------------------------------------------
+# Verified Benchmark Results:
+#   standard-v1 Decode (Short / 4K / 16K): 211.5 / 211.4 / 210.7 tok/s
+#   standard-v1 Prefill (4K / 16K):        9,986 / 9,720 tok/s
+#   standard-v1 Quality:                   11/12 (4/4 retrieval, 4/4 tool_call, 3/4 instruction)
+#   F01 Inference (Avg / Peak / Jitter):   277.4 tok/s avg (CV 8.6%)
+#   F05 RULER (2K-18.6K):                  100.0% (8/8) in 10s
+#   Suite 10/10 (79 tasks):                Multi-turn 45K edit: 321.1 tok/s (TTFT 4.71s cold) | Cold 40K rewrite: 323.3 tok/s
+#   Notes:                                 Baseline arm without prefix-cache-mib to quantify multi-turn TTFT speedup.
+# ============================================================================
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  api-key-env: RADIANCE_API_KEY
+
+memory:
+  gpu-headroom-mib: 256
+  host-headroom-mib: 6144
+  queue-reserve: 4
+
+models:
+  qwen4-iq3r-v4:
+    model: /models/rad/qwen4-35b-a3b-iq3r-v4-df2.rad
+    placement: expert_tiered
+    max-model-len: 262144
+    max-num-seqs: 1
+    kv-cache-dtype: i6r
+    ngram-placement: ram
+    host-pool-mib: 16384
+    vision-tower-placement: ram
+    mm-max-patches: 2048
+    expert-profile: /var/cache/radiance/qwen4-expert-stats.json
+    expert-pin-top: 0.70
+    temp: 1.0
+    top-p: 0.95
+    top-k: 20
+    thinking-token-budget: 4096
+    num-speculative-tokens: 3
+    no-prefix-cache: true

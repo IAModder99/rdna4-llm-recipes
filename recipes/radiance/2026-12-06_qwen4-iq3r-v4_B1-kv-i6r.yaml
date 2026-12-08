@@ -1,0 +1,41 @@
+# ============================================================================
+# Recipe:      RAD-20261206-B1-KV-I6R
+# Date:        2026-12-06
+# Engine:      stilldeadcode/radiance:latest (Radiance 2.6.0, libr4d@0.5.0, AQL)
+# Model:       StillDeadcode/qwen4-35b-a3b-iqr-v4 (qwen4-35b-a3b-iq3r-v4-df2.rad)
+# Env Flags:   RADIANCE_CPU_TAIL=0 RADIANCE_R4D_MOE_LIVE=0 ROCR_VISIBLE_DEVICES=0
+# Hardware:    AMD Radeon RX 9070 XT 16 GB (gfx1201) + Ryzen 7 7800X3D + 96 GB DDR5-6400
+# Status:      Pareto Winner (KV Cache Sweep)
+# ----------------------------------------------------------------------------
+# Verified Benchmark Results:
+#   standard-v1 Decode (Short / 4K / 16K): 211.7 / 226.1 / 228.7 tok/s
+#   standard-v1 Prefill (4K / 16K):        10,518 / 9,856 tok/s
+#   standard-v1 Quality:                   10/12 (zero quality loss vs i8)
+#   F01 Inference (Avg / Peak / Jitter):   242.9 / 300.9 tok/s (CV 15.3%)
+#   F05 RULER (2K-18.6K):                  100.0% (8/8) in 10s
+#   Suite 10/10 (79 tasks):                Not run (merged into Champion C1)
+#   Notes:                                 Rotated 6-bit KV frees +330 MiB VRAM for experts (12.78 GiB VRAM / 3.00 GiB host), boosting 16K decode +20.9 tok/s (+10.1%).
+# ============================================================================
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  api-key-env: RADIANCE_API_KEY
+
+memory:
+  gpu-headroom-mib: 256
+  host-headroom-mib: 6144
+  queue-reserve: 4
+
+models:
+  qwen4-iq3r-v4:
+    model: /models/rad/qwen4-35b-a3b-iq3r-v4-df2.rad
+    placement: expert_tiered
+    max-model-len: 131072
+    max-num-seqs: 1
+    kv-cache-dtype: i6r
+    checkpoint-slots: 32
+    ngram-placement: ram
+    host-pool-mib: 16384
+    mm-max-patches: 0
+    num-speculative-tokens: 3

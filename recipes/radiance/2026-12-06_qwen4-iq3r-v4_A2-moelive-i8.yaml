@@ -1,0 +1,41 @@
+# ============================================================================
+# Recipe:      RAD-20261206-A2-MOELIVE-I8
+# Date:        2026-12-06
+# Engine:      stilldeadcode/radiance:latest (Radiance 2.6.0, libr4d@0.5.0, AQL)
+# Model:       StillDeadcode/qwen4-35b-a3b-iqr-v4 (qwen4-35b-a3b-iq3r-v4-df2.rad)
+# Env Flags:   RADIANCE_CPU_TAIL=0 RADIANCE_R4D_MOE_LIVE=1 ROCR_VISIBLE_DEVICES=0
+# Hardware:    AMD Radeon RX 9070 XT 16 GB (gfx1201) + Ryzen 7 7800X3D + 96 GB DDR5-6400
+# Status:      Tested (A/B Env Sweep)
+# ----------------------------------------------------------------------------
+# Verified Benchmark Results:
+#   standard-v1 Decode (Short / 4K / 16K): 206.0 / 225.4 / 208.9 tok/s
+#   standard-v1 Prefill (4K / 16K):        10,738 / 10,102 tok/s
+#   standard-v1 Quality:                   10/12
+#   F01 Inference (Avg / Peak / Jitter):   247.9 / 305.9 tok/s (CV 18.1%)
+#   F05 RULER (2K-18.6K):                  100.0% (8/8) in 9s
+#   Suite 10/10 (79 tasks):                Not run (Gate A/B arm)
+#   Notes:                                 Enables live RDNA4 MoE streaming path; higher F01 peak (305.9 tok/s), slightly higher jitter alone.
+# ============================================================================
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  api-key-env: RADIANCE_API_KEY
+
+memory:
+  gpu-headroom-mib: 256
+  host-headroom-mib: 6144
+  queue-reserve: 4
+
+models:
+  qwen4-iq3r-v4:
+    model: /models/rad/qwen4-35b-a3b-iq3r-v4-df2.rad
+    placement: expert_tiered
+    max-model-len: 131072
+    max-num-seqs: 1
+    kv-cache-dtype: i8
+    checkpoint-slots: 32
+    ngram-placement: ram
+    host-pool-mib: 16384
+    mm-max-patches: 0
+    num-speculative-tokens: 3

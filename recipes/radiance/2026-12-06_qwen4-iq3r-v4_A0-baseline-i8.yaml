@@ -1,0 +1,42 @@
+# ============================================================================
+# Recipe:      RAD-20261206-A0-BASELINE-I8
+# Date:        2026-12-06
+# Engine:      stilldeadcode/radiance:latest (Radiance 2.6.0, libr4d@0.5.0, AQL)
+# Model:       StillDeadcode/qwen4-35b-a3b-iqr-v4 (qwen4-35b-a3b-iq3r-v4-df2.rad)
+# Env Flags:   RADIANCE_CPU_TAIL=0 RADIANCE_R4D_MOE_LIVE=0 ROCR_VISIBLE_DEVICES=0
+# Hardware:    AMD Radeon RX 9070 XT 16 GB (gfx1201) + Ryzen 7 7800X3D + 96 GB DDR5-6400
+# Status:      Baseline (A/B Control)
+# ----------------------------------------------------------------------------
+# Verified Benchmark Results:
+#   standard-v1 Decode (Short / 4K / 16K): 209.7 / 224.3 / 207.8 tok/s
+#   standard-v1 Prefill (4K / 16K):        10,757 / 10,099 tok/s
+#   standard-v1 Quality:                   10/12 (4/4 tool_call, 3/4 instruction, 3/4 retrieval)
+#   F01 Inference (Avg / Peak / Jitter):   236.2 / 296.9 tok/s (CV 11.3%)
+#   F05 RULER (2K-18.6K):                  100.0% (8/8) in 9s
+#   Suite 10/10 (79 tasks):                Not run (Gate A/B arm)
+#   Notes:                                 12.45 GiB weights in VRAM, 3.33 GiB cold experts in pinned DDR5, 19.07 GiB PLE in RAM; loads in 9.0s.
+# ============================================================================
+
+server:
+  host: 127.0.0.1
+  port: 8000
+  api-key-env: RADIANCE_API_KEY
+
+memory:
+  gpu-headroom-mib: 256
+  host-headroom-mib: 6144
+  queue-reserve: 4
+
+models:
+  qwen4-iq3r-v4:
+    model: /models/rad/qwen4-35b-a3b-iq3r-v4-df2.rad
+    placement: expert_tiered
+    max-model-len: 131072
+    max-num-seqs: 1
+    kv-cache-dtype: i8
+    checkpoint-slots: 32
+    ngram-placement: ram
+    host-pool-mib: 16384
+    mm-max-patches: 0
+    num-speculative-tokens: 3
+    expert-stats: /var/cache/radiance/qwen4-expert-stats.json
